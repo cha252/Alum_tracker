@@ -64,7 +64,32 @@ function initMap() {
       maxZoom: 19
     }
   ).addTo(map);
-  markersLayer = L.layerGroup().addTo(map);
+
+  markersLayer = L.markerClusterGroup({
+    maxClusterRadius: 55,
+    spiderfyOnMaxZoom: true,
+    showCoverageOnHover: false,
+    iconCreateFunction: clusterIcon
+  });
+  map.addLayer(markersLayer);
+}
+
+// Cluster badge shows the total number of alumni across every pin it's
+// hiding (not just how many cities), so zooming out never loses the count.
+function clusterIcon(cluster) {
+  const total = cluster.getAllChildMarkers()
+    .reduce((sum, m) => sum + (m.alumniCount || 0), 0);
+
+  let sizeClass = "";
+  if (total >= 50) sizeClass = " huge";
+  else if (total >= 10) sizeClass = " large";
+
+  return L.divIcon({
+    className: "",
+    html: `<div class="alumni-cluster${sizeClass}">${total}</div>`,
+    iconSize: [42, 42],
+    iconAnchor: [21, 21]
+  });
 }
 
 // ---------- excel ----------
@@ -95,7 +120,8 @@ function normalizeRow(r) {
     country: pick(r, "country"),
     campus: pick(r, "campus attended", "campus"),
     year: pick(r, "year graduated", "year"),
-    major: pick(r, "major")
+    major: pick(r, "major"),
+    fieldOfStudy: pick(r, "field of study", "field", "fieldofstudy")
   };
 }
 
@@ -256,6 +282,7 @@ function renderMarkers() {
     });
 
     const marker = L.marker([base.lat, base.lng], { icon });
+    marker.alumniCount = count;
     marker.on("click", () => showLedger(base.city, base.country, rows));
     markersLayer.addLayer(marker);
   });
@@ -288,6 +315,7 @@ function showLedger(city, country, rows) {
   fillLedgerList("ledgerCampus", tally(rows, "campus"));
   fillLedgerList("ledgerYear", tally(rows, "year"));
   fillLedgerList("ledgerMajor", tally(rows, "major"));
+  fillLedgerList("ledgerFieldOfStudy", tally(rows, "fieldOfStudy"));
 
   document.getElementById("ledgerCard").classList.remove("hidden");
 }
