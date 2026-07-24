@@ -76,19 +76,16 @@ function initMap() {
 
 // Cluster badge shows the total number of alumni across every pin it's
 // hiding (not just how many cities), so zooming out never loses the count.
+// Styled identically to a regular pin, just sized up slightly.
 function clusterIcon(cluster) {
   const total = cluster.getAllChildMarkers()
     .reduce((sum, m) => sum + (m.alumniCount || 0), 0);
 
-  let sizeClass = "";
-  if (total >= 50) sizeClass = " huge";
-  else if (total >= 10) sizeClass = " large";
-
   return L.divIcon({
     className: "",
-    html: `<div class="alumni-cluster${sizeClass}">${total}</div>`,
-    iconSize: [42, 42],
-    iconAnchor: [21, 21]
+    html: `<div class="alumni-pin cluster${total >= 10 ? " large" : ""}">${total}</div>`,
+    iconSize: [38, 38],
+    iconAnchor: [19, 19]
   });
 }
 

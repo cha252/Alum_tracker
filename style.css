@@ -194,6 +194,21 @@ body {
 .alumni-pin:hover { transform: scale(1.12); }
 .alumni-pin.large { border-color: var(--ember); color: var(--ember); }
 
+/* Cluster badge — same circle as an individual pin, just a touch larger
+   so it still reads as "holding more than one city" */
+.alumni-pin.cluster {
+  width: 38px;
+  height: 38px;
+  font-size: 13.5px;
+  border-width: 1.8px;
+}
+
+/* Leaflet.markercluster's default spiderfy leg lines, recolored for the dark map */
+.leaflet-cluster-spider-leg {
+  stroke: var(--brass) !important;
+  stroke-opacity: 0.5 !important;
+}
+
 /* ---------- Ledger card (click detail) ---------- */
 
 .ledger-card {
